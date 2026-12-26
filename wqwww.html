@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مقدمة إلى الحوسبة السحابية — ترجمة العرض الكامل</title>
+  <style>
+    :root { color-scheme: light; --ink:#202936; --accent:#bd5a42; --paper:#fff; --wash:#f3f5f7; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:#e9edf1; color:var(--ink); font-family:Tahoma,Arial,sans-serif; line-height:1.8; }
+    main { max-width:1000px; margin:32px auto; padding:0 18px; }
+    header { background:var(--paper); border-radius:12px; padding:26px 32px; margin-bottom:22px; box-shadow:0 4px 18px #1c293314; }
+    h1 { margin:0 0 8px; color:#19374c; font-size:2rem; }
+    header p { margin:6px 0; }
+    .note { color:#5c6672; font-size:.93rem; }
+    .slide { background:var(--paper); border-radius:12px; padding:26px 32px; margin:18px 0; box-shadow:0 4px 18px #1c293314; break-after:page; page-break-after:always; }
+    .slide h2 { margin:0 0 18px; padding-bottom:10px; border-bottom:2px solid var(--accent); color:#19374c; font-size:1.45rem; }
+    .slide h3 { margin:16px 0 8px; color:#284d65; font-size:1.12rem; }
+    .slide p { margin:9px 0; }
+    ul { margin:8px 0 12px; padding-right:25px; }
+    li { margin:7px 0; }
+    .figure { background:#faf4f2; border-right:4px solid var(--accent); border-radius:6px; padding:12px 16px; margin-top:14px; }
+    .figure strong { display:block; margin-bottom:4px; }
+    .credit { color:#65717e; font-size:.9rem; border-top:1px solid #e1e5e8; padding-top:10px; margin-top:22px !important; }
+    .english { direction:ltr; unicode-bidi:isolate; display:inline; }
+    .cover { text-align:center; padding:54px 32px; }
+    .cover h2 { border:0; font-size:2rem; }
+    .cover .subtitle { color:#596c7a; }
+    @media print { body { background:white; } main { max-width:none; margin:0; padding:0; } .slide,header { box-shadow:none; border-radius:0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>الترجمة العربية الكاملة للعرض</h1>
+    <p>مقدمة إلى الحوسبة السحابية (<bdi class="english">Introduction to Cloud Computing</bdi>) — 20 شريحة</p>
+    <p class="note">أُبقيت المصطلحات التقنية الإنجليزية بين قوسين بعد ترجمتها، وأُدرجت تسميات المخططات النصية المقروءة. ملاحظة: عنوان الغلاف الظاهر ومحتوى الشرائح يتناولان الحوسبة السحابية، رغم اختلاف عنوان بيانات الملف الوصفية.</p>
+  </header>
+
+  <section class="slide cover">
+    <h2>مقدمة إلى الحوسبة السحابية (<bdi class="english">Introduction to Cloud Computing</bdi>)</h2>
+    <p class="subtitle">أساسيات الحوسبة السحابية (<bdi class="english">Fundamentals of Cloud Computing</bdi>)</p>
+    <p>الدكتور جاي ساراف (<bdi class="english">Dr. Jay Sarraf</bdi>)</p>
+    <p>كلية هندسة الحاسوب (<bdi class="english">School of Computer Engineering</bdi>)<br>جامعة كيت المعتمدة (<bdi class="english">KIIT Deemed to be University</bdi>)</p>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 2 — مقدمة (<bdi class="english">Introduction</bdi>)</h2>
+    <h3>ما الحوسبة السحابية؟ (<bdi class="english">What is cloud computing?</bdi>)</h3>
+    <p>تشير الحوسبة السحابية (<bdi class="english">Cloud computing</bdi>) إلى تقديم خدمات الحوسبة عبر الإنترنت، بما في ذلك التخزين (<bdi class="english">storage</bdi>)، وقدرة المعالجة (<bdi class="english">processing power</bdi>)، والتطبيقات البرمجية (<bdi class="english">software applications</bdi>).</p>
+    <p>وتتيح للمستخدمين الوصول إلى الموارد والخدمات عند الطلب (<bdi class="english">on-demand</bdi>)، دون الحاجة إلى بنية تحتية مادية أو خوادم محلية (<bdi class="english">physical infrastructure or local servers</bdi>).</p>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 3 — خصائص الحوسبة السحابية (<bdi class="english">Characteristics of Cloud Computing</bdi>)</h2>
+    <h3>الخصائص الرئيسية للحوسبة السحابية (<bdi class="english">Key Characteristics of Cloud Computing</bdi>)</h3>
+    <ul>
+      <li><strong>الخدمة الذاتية عند الطلب (<bdi class="english">On-Demand Self-Service</bdi>):</strong> يمكن للمستخدمين توفير الموارد والخدمات بحسب الحاجة، دون الحاجة إلى تفاعل بشري مع مزوّدي الخدمة.</li>
+      <li><strong>الوصول الواسع عبر الشبكة (<bdi class="english">Broad Network Access</bdi>):</strong> يمكن الوصول إلى الخدمات عبر الإنترنت باستخدام بروتوكولات وأجهزة معيارية.</li>
+      <li><strong>تجميع الموارد (<bdi class="english">Resource Pooling</bdi>):</strong> تُجمع موارد الحوسبة لخدمة عدة مستخدمين، بما يتيح استخدامها بكفاءة والتوسع.</li>
+      <li><strong>المرونة السريعة (<bdi class="english">Rapid Elasticity</bdi>):</strong> يمكن زيادة الموارد أو تقليلها بسرعة لمواكبة تغير الطلب.</li>
+      <li><strong>الخدمة المقاسة (<bdi class="english">Measured Service</bdi>):</strong> يُقاس استخدام الخدمات السحابية ويُراقب وتُحتسب تكلفته استنادًا إلى الاستهلاك الفعلي.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 4 — نماذج نشر السحابة (<bdi class="english">Cloud Deployment Models</bdi>)</h2>
+    <p>يعرض المخطط العلاقة بين نماذج الخدمة (<bdi class="english">Service Models</bdi>) ونماذج النشر (<bdi class="english">Deployment Models</bdi>).</p>
+    <div class="figure"><strong>تسميات المخطط:</strong> البنية التحتية كخدمة (<bdi class="english">IaaS</bdi>)، والمنصة كخدمة (<bdi class="english">PaaS</bdi>)، والبرمجيات كخدمة (<bdi class="english">SaaS</bdi>)؛ والسحابة الخاصة (<bdi class="english">Private Cloud</bdi>)، والسحابة المجتمعية (<bdi class="english">Community Cloud</bdi>)، والسحابة العامة (<bdi class="english">Public Cloud</bdi>)، والسحابة الهجينة (<bdi class="english">Hybrid Cloud</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 5 — نماذج نشر السحابة (<bdi class="english">Cloud Deployment Models</bdi>)</h2>
+    <h3>السحابة العامة (<bdi class="english">Public Cloud</bdi>)</h3>
+    <ul>
+      <li>تُقدَّم الخدمات عبر شبكة عامة، وتكون متاحة لكل من يرغب في استخدامها.</li>
+      <li>وهي خيار فعّال من حيث التكلفة للشركات والأفراد الذين يبحثون عن قابلية التوسع والمرونة.</li>
+      <li>يقدم مزوّدو السحابة العامة، مثل خدمات أمازون السحابية (<bdi class="english">AWS</bdi>)، ومايكروسوفت أزور (<bdi class="english">Azure</bdi>)، ومنصة جوجل السحابية (<bdi class="english">GCP</bdi>)، مجموعة واسعة من الخدمات المتاحة للجمهور عامةً.</li>
+    </ul>
+    <div class="figure"><strong>تسميات الرسم:</strong> المستخدم 1 و2 و3 (<bdi class="english">User 1, User 2, User 3</bdi>)، والمسؤول (<bdi class="english">Administrator</bdi>)، وخدمات التخزين (<bdi class="english">Storage services</bdi>)، وخدمات المراسلة (<bdi class="english">Messaging services</bdi>)، وخدمات المنصة (<bdi class="english">Platform services</bdi>)، وخدمات التطبيقات (<bdi class="english">Application services</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 6 — نماذج نشر السحابة (<bdi class="english">Cloud Deployment Models</bdi>)</h2>
+    <h3>السحابة الخاصة (<bdi class="english">Private Cloud</bdi>)</h3>
+    <ul>
+      <li>تُخصص البنية التحتية لمؤسسة واحدة، وقد توجد داخل المؤسسة أو خارجها.</li>
+      <li>تُصمم بيئات السحابة الخاصة لتلبية متطلبات محددة للأمن أو الامتثال أو الأداء.</li>
+      <li>توفر تحكمًا وتخصيصًا وخصوصية أكبر، لكنها تتطلب استثمارًا أوليًا كبيرًا.</li>
+    </ul>
+    <div class="figure"><strong>تسميات الرسم:</strong> سحابة خاصة (<bdi class="english">Private Cloud</bdi>)، ومؤسسة (<bdi class="english">Organization</bdi>)، وأمن (<bdi class="english">Security</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 7 — نماذج نشر السحابة (<bdi class="english">Cloud Deployment Models</bdi>)</h2>
+    <h3>السحابة الهجينة (<bdi class="english">Hybrid Cloud</bdi>)</h3>
+    <ul>
+      <li>تجمع بين بيئتي السحابة العامة والخاصة، بما يتيح المرونة ومشاركة البيانات بينهما.</li>
+      <li>يمكن للمؤسسات الاستفادة من مزايا السحابتين العامة والخاصة، مع ضمان التوزيع الأمثل للموارد.</li>
+      <li>تتيح عمليات النشر الهجينة إمكانية نقل أعباء العمل (<bdi class="english">workload portability</bdi>) والتكامل السلس بين البيئات المختلفة.</li>
+    </ul>
+    <div class="figure"><strong>تسميات الرسم:</strong> سحابة هجينة (<bdi class="english">Hybrid Cloud</bdi>)، وسحابة عامة (<bdi class="english">Public Cloud</bdi>)، وسحابة خاصة (<bdi class="english">Private Cloud</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 8 — نماذج نشر السحابة (<bdi class="english">Cloud Deployment Models</bdi>)</h2>
+    <h3>السحابة المجتمعية (<bdi class="english">Community Cloud</bdi>)</h3>
+    <ul>
+      <li>السحابة المجتمعية نموذج نشر تُشارك فيه البنية التحتية والخدمات بين مجتمع محدد أو مجموعة من المؤسسات.</li>
+      <li>تلبي احتياجات مجتمع بعينه، مثل الجهات الحكومية أو المؤسسات التعليمية أو المؤسسات البحثية.</li>
+      <li>توفر السحابة المجتمعية حلًا فعّالًا من حيث التكلفة، مع تلبية المتطلبات المحددة ومعايير الامتثال الخاصة بالمجتمع.</li>
+    </ul>
+    <div class="figure"><strong>تسميات الرسم:</strong> سحابة مجتمعية (<bdi class="english">Community Cloud</bdi>)، ومؤسسة 1 و2 و3 (<bdi class="english">Org 1, Org 2, Org 3</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 9 — نماذج الخدمة (<bdi class="english">Service Models</bdi>)</h2>
+    <h3>البنية التحتية كخدمة (<bdi class="english">Infrastructure as a Service — IaaS</bdi>)</h3>
+    <p>توفر خدمة (<bdi class="english">IaaS</bdi>) موارد حوسبة افتراضية عبر الإنترنت. ويتحكم المستخدمون في أنظمة التشغيل والتخزين ومكونات الشبكات.</p>
+    <p>يمكنهم إنشاء الآلات الافتراضية (<bdi class="english">virtual machines — VMs</bdi>) والتخزين والشبكات وإدارتها وفقًا لمتطلباتهم. ومن أمثلة مزوّدي خدمة (<bdi class="english">IaaS</bdi>): خدمة أمازون إي سي 2 (<bdi class="english">AWS EC2</bdi>)، والآلات الافتراضية في أزور (<bdi class="english">Azure Virtual Machines</bdi>)، ومحرك جوجل للحوسبة (<bdi class="english">Google Compute Engine</bdi>).</p>
+    <div class="figure"><strong>تسميات الرسم:</strong> الحوسبة (<bdi class="english">Compute</bdi>)، والتخزين (<bdi class="english">Storage</bdi>)، والشبكة (<bdi class="english">Network</bdi>)، وموازنات التحميل (<bdi class="english">Load balancers</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 10 — نماذج الخدمة (<bdi class="english">Service Models</bdi>)</h2>
+    <h3>المنصة كخدمة (<bdi class="english">Platform as a Service — PaaS</bdi>)</h3>
+    <p>توفر خدمة (<bdi class="english">PaaS</bdi>) منصة لتطوير التطبيقات واختبارها ونشرها. ويمكن للمستخدمين التركيز على تطوير التطبيقات دون القلق بشأن إدارة البنية التحتية.</p>
+    <p>يدير مزوّدو (<bdi class="english">PaaS</bdi>) البنية التحتية الأساسية، بما فيها الخوادم والتخزين والشبكات. ويمكن للمطورين الاستفادة من البيئات المُعدة مسبقًا، وأُطر التطوير، وأدوات النشر.</p>
+    <p>ومن أمثلة مزوّدي (<bdi class="english">PaaS</bdi>): هيروكو (<bdi class="english">Heroku</bdi>)، ومحرك تطبيقات جوجل (<bdi class="english">Google App Engine</bdi>)، وخدمة أوس إليستك بينستوك (<bdi class="english">AWS Elastic Beanstalk</bdi>).</p>
+    <div class="figure"><strong>تسميات الرسم:</strong> لغات البرمجة (<bdi class="english">Programming languages</bdi>)، وأُطر التطبيقات (<bdi class="english">Application frameworks</bdi>)، وقواعد البيانات (<bdi class="english">Databases</bdi>)، وأدوات أخرى (<bdi class="english">Other tools</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 11 — نماذج الخدمة (<bdi class="english">Service Models</bdi>)</h2>
+    <h3>البرمجيات كخدمة (<bdi class="english">Software as a Service — SaaS</bdi>)</h3>
+    <p>تقدم خدمة (<bdi class="english">SaaS</bdi>) تطبيقات برمجية عبر الإنترنت على أساس الاشتراك.</p>
+    <p>يمكن للمستخدمين الوصول إلى التطبيقات واستخدامها مباشرةً من خلال متصفح ويب أو واجهات برمجة التطبيقات (<bdi class="english">APIs</bdi>).</p>
+    <p>يستضيف المزوّد البنية التحتية والتطبيق والبيانات الأساسية ويديرها. ويمكن للمستخدمين عادةً تخصيص جوانب معينة من التطبيق لتناسب احتياجاتهم.</p>
+    <p>ومن أمثلة (<bdi class="english">SaaS</bdi>): سيلزفورس (<bdi class="english">Salesforce</bdi>)، ومايكروسوفت أوفيس 365 (<bdi class="english">Microsoft Office 365</bdi>)، وجوجل وورك سبيس (<bdi class="english">Google Workspace</bdi>).</p>
+    <div class="figure"><strong>تسميات الرسم:</strong> خدمات الأعمال (<bdi class="english">Business Services</bdi>)، وإدارة المستندات (<bdi class="english">Document Management</bdi>)، والشبكات الاجتماعية (<bdi class="english">Social Networks</bdi>)، وخدمات البريد (<bdi class="english">Mail Services</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 12 — فوائد السحابة (<bdi class="english">Benefits of Cloud</bdi>)</h2>
+    <ul>
+      <li><strong>توفير التكاليف (<bdi class="english">Cost Savings</bdi>):</strong> ادفع مقابل ما تستخدمه، دون تكاليف مسبقة للبنية التحتية.</li>
+      <li><strong>قابلية التوسع (<bdi class="english">Scalability</bdi>):</strong> وسّع الموارد أو قلّصها بسهولة وفقًا للطلب.</li>
+      <li><strong>المرونة (<bdi class="english">Flexibility</bdi>):</strong> الوصول إلى الموارد والتطبيقات من أي مكان يتوفر فيه اتصال بالإنترنت.</li>
+      <li><strong>الموثوقية (<bdi class="english">Reliability</bdi>):</strong> يقدم مزوّدو السحابة عادةً وقت تشغيل مرتفعًا وتكرارًا للبيانات (<bdi class="english">data redundancy</bdi>).</li>
+      <li><strong>التعاون (<bdi class="english">Collaboration</bdi>):</strong> إتاحة تعاون سلس ومشاركة البيانات بين الفرق.</li>
+    </ul>
+    <div class="figure"><strong>تسميات الرسم التوضيحي:</strong> فوائد الحوسبة السحابية (<bdi class="english">Cloud Computing Benefits</bdi>)، والتكاليف (<bdi class="english">Costs</bdi>)، وقابلية التوسع (<bdi class="english">Scalability</bdi>)، واستمرارية الأعمال (<bdi class="english">Business Continuity</bdi>)، وتعاون أسهل (<bdi class="english">Easier Collaboration</bdi>)، ونسخ احتياطية أسرع (<bdi class="english">Faster Backups</bdi>)، والوقاية من فقدان البيانات (<bdi class="english">Prevention of Data Losses</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 13 — حالات الاستخدام الشائعة للحوسبة السحابية (<bdi class="english">Common Cloud Computing Use Cases</bdi>)</h2>
+    <ul>
+      <li><strong>تخزين البيانات والنسخ الاحتياطي (<bdi class="english">Data Storage and Backup</bdi>):</strong> تخزين كميات كبيرة من البيانات ونسخها احتياطيًا بأمان.</li>
+      <li><strong>تطوير البرمجيات واختبارها (<bdi class="english">Software Development and Testing</bdi>):</strong> إنشاء التطبيقات ونشرها بسرعة في بيئة قابلة للتوسع.</li>
+      <li><strong>تطبيقات الويب والهواتف المحمولة (<bdi class="english">Web and Mobile Applications</bdi>):</strong> استضافة تطبيقات الويب والهواتف المحمولة في السحابة لإتاحتها عالميًا.</li>
+      <li><strong>تحليلات البيانات الضخمة (<bdi class="english">Big Data Analytics</bdi>):</strong> معالجة كميات هائلة من البيانات وتحليلها باستخدام موارد السحابة.</li>
+      <li><strong>التعافي من الكوارث (<bdi class="english">Disaster Recovery</bdi>):</strong> الاحتفاظ بنسخ احتياطية من البيانات وخطط للتعافي في السحابة، ضمانًا لاستمرارية الأعمال.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 14 — بنية السحابة (<bdi class="english">Cloud Architecture</bdi>)</h2>
+    <ul>
+      <li>تشير بنية السحابة إلى تصميم بيئات الحوسبة السحابية وهيكلها، بما يشمل ترتيب المكونات والعلاقات فيما بينها.</li>
+      <li>وتتضمن عناصر متنوعة تعمل معًا لتقديم الخدمات السحابية وضمان الموثوقية وقابلية التوسع والأمن.</li>
+    </ul>
+    <div class="figure"><strong>تسميات المخطط:</strong> البنية التحتية للعميل (<bdi class="english">Client Infrastructure</bdi>)، والواجهة الأمامية (<bdi class="english">Front End</bdi>)، والإنترنت (<bdi class="english">Internet</bdi>)، والواجهة الخلفية (<bdi class="english">Back End</bdi>)، والإدارة (<bdi class="english">Management</bdi>)، والأمن (<bdi class="english">Security</bdi>)، والتطبيق (<bdi class="english">Application</bdi>)، والخدمة (<bdi class="english">Service</bdi>)، وبيئة التشغيل السحابية (<bdi class="english">Runtime Cloud</bdi>)، والتخزين (<bdi class="english">Storage</bdi>)، والبنية التحتية (<bdi class="english">Infrastructure</bdi>).</div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 15 — بنية السحابة (<bdi class="english">Cloud Architecture</bdi>)</h2>
+    <h3>بنية السحابة وفق المعهد الوطني للمعايير والتقنية (<bdi class="english">NIST Architecture of Cloud</bdi>)</h3>
+    <div class="figure">
+      <strong>مكوّنات وتسميات المخطط:</strong>
+      <ul>
+        <li>مستهلك السحابة (<bdi class="english">Cloud Consumer</bdi>)، ومدقق السحابة (<bdi class="english">Cloud Auditor</bdi>)، ووسيط السحابة (<bdi class="english">Cloud Broker</bdi>)، ومزوّد السحابة (<bdi class="english">Cloud Provider</bdi>).</li>
+        <li>تدقيق الأمن (<bdi class="english">Security Audit</bdi>)، وتدقيق الخصوصية (<bdi class="english">Privacy Audit</bdi>)، وتدقيق الأداء (<bdi class="english">Performance Audit</bdi>).</li>
+        <li>طبقة الخدمة (<bdi class="english">Service Layer</bdi>)، وتشمل البرمجيات كخدمة (<bdi class="english">SaaS</bdi>)، والمنصة كخدمة (<bdi class="english">PaaS</bdi>)، والبنية التحتية كخدمة (<bdi class="english">IaaS</bdi>).</li>
+        <li>طبقة تجريد الموارد والتحكم (<bdi class="english">Resource Abstraction and Control Layer</bdi>)، والطبقة المادية للموارد (<bdi class="english">Physical Resource Layer</bdi>)، والأجهزة (<bdi class="english">Hardware</bdi>)، والمرافق (<bdi class="english">Facility</bdi>).</li>
+        <li>إدارة الخدمات السحابية (<bdi class="english">Cloud Service Management</bdi>)، ودعم الأعمال (<bdi class="english">Business Support</bdi>)، والتهيئة والتوفير (<bdi class="english">Provisioning Configuration</bdi>)، وقابلية النقل/التشغيل البيني (<bdi class="english">Portability/Interoperability</bdi>).</li>
+        <li>الأمن (<bdi class="english">Security</bdi>)، والخصوصية (<bdi class="english">Privacy</bdi>)، ووساطة الخدمة (<bdi class="english">Service Intermediation</bdi>)، وتجميع الخدمات (<bdi class="english">Service Aggregation</bdi>)، والمراجحة الخدمية (<bdi class="english">Service Arbitrage</bdi>).</li>
+        <li>الحوسبة السحابية (<bdi class="english">Cloud Computing</bdi>)، والمقدمة (<bdi class="english">Introduction</bdi>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 16 — تابع: أدوار بنية السحابة (<bdi class="english">Cont…</bdi>)</h2>
+    <ul>
+      <li><strong>مستهلك السحابة (<bdi class="english">Cloud Consumer</bdi>):</strong> فرد أو مؤسسة يدخل في شراكة تجارية مع مزوّدي السحابة ويستخدم خدماتهم.</li>
+      <li><strong>مزوّد السحابة (<bdi class="english">Cloud Provider</bdi>):</strong> شخص أو مؤسسة أو كيان مسؤول عن تقديم الخدمات للأفراد أو الكيانات المهتمة بها.</li>
+      <li><strong>مدقق السحابة (<bdi class="english">Cloud Auditor</bdi>):</strong> جهة قادرة على إجراء تقييم محايد للخدمات السحابية، وكذلك تقييم أداء تطبيق السحابة وأمنه وعملياته.</li>
+      <li><strong>وسيط السحابة (<bdi class="english">Cloud Broker</bdi>):</strong> كيان مسؤول عن إدارة استخدام الخدمات السحابية وأدائها وتقديمها. ويعمل كذلك وسيطًا بين مزوّدي السحابة ومستهلكيها، ويتفاوض بشأن العلاقات بين الطرفين.</li>
+      <li><strong>ناقل السحابة (<bdi class="english">Cloud Carrier</bdi>):</strong> وسيط يسهّل الاتصال ونقل الخدمات السحابية من مزوّدي السحابة إلى مستهلكيها.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 17 — أفضل الممارسات في بنية السحابة (<bdi class="english">Cloud Architecture Best Practices</bdi>)</h2>
+    <ul>
+      <li><strong>التخطيط المسبق (<bdi class="english">Up-front Planning</bdi>):</strong> أعطِ الأولوية للتخطيط المسبق لفهم احتياجات السعة وتجنّب الاضطرابات المفاجئة في بيئة الإنتاج. واختبر الأداء باستمرار خلال مرحلة تصميم البنية.</li>
+      <li><strong>الأمن أولًا (<bdi class="english">Security First</bdi>):</strong> طبّق تدابير أمنية قوية للحماية من الوصول غير المصرح به. واحمِ جميع طبقات البنية التحتية السحابية عبر تشفير البيانات (<bdi class="english">data encryption</bdi>)، وإدارة التصحيحات (<bdi class="english">patch management</bdi>)، وسياسات أمنية صارمة. وفكّر في اعتماد نماذج أمن انعدام الثقة (<bdi class="english">zero-trust security models</bdi>) لتعزيز الحماية في البيئات الهجينة ومتعددة السحابات.</li>
+      <li><strong>الاستعداد للتعافي من الكوارث (<bdi class="english">Disaster Recovery Readiness</bdi>):</strong> أتمت عمليات الاستعادة لتقليل فترات التوقف المكلفة وضمان التعافي السريع من انقطاعات الخدمة. ونفّذ آليات مراقبة لتتبّع السعة، واستخدم شبكات زائدة عن الحاجة لضمان بنية عالية التوافر (<bdi class="english">highly available architecture</bdi>).</li>
+      <li><strong>تعظيم الأداء (<bdi class="english">Maximize Performance</bdi>):</strong> حسّن موارد الحوسبة من خلال المراقبة المستمرة لاحتياجات الأعمال والمتطلبات التقنية. وأدِر الموارد وخصصها بكفاءة للحفاظ على مستويات أداء مثلى.</li>
+      <li><strong>تحسين التكاليف (<bdi class="english">Cost Optimization</bdi>):</strong> استفد من العمليات المؤتمتة، ومزوّدي الخدمات المُدارة، وتتبع الاستخدام لتقليل نفقات الحوسبة السحابية غير الضرورية. وراجع تخصيص الموارد وحسّنه بانتظام لضمان فعالية التكلفة.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 18 — الخلاصة (<bdi class="english">Conclusion</bdi>)</h2>
+    <ul>
+      <li>تتيح الحوسبة السحابية تقديم خدمات الحوسبة عبر الإنترنت، وتلغي الحاجة إلى بنية تحتية محلية.</li>
+      <li>تشمل الخصائص الرئيسية للحوسبة السحابية: الخدمة الذاتية عند الطلب، والوصول الواسع عبر الشبكة، وتجميع الموارد، والمرونة السريعة، والخدمة المقاسة.</li>
+      <li>تشمل نماذج النشر السحابة العامة والخاصة والهجينة، وتوفر خيارات للمرونة ومشاركة البيانات.</li>
+      <li>توفر نماذج الخدمة، مثل (<bdi class="english">IaaS</bdi>) و(<bdi class="english">PaaS</bdi>) و(<bdi class="english">SaaS</bdi>)، على التوالي، موارد حوسبة افتراضية، ومنصة لتطوير التطبيقات، وتقديمًا للبرمجيات.</li>
+      <li>تقدم الحوسبة السحابية مزايا مثل توفير التكاليف، وقابلية التوسع، والمرونة، والموثوقية، وتعزيز التعاون.</li>
+      <li>تمثل الحوسبة السحابية نهجًا تحويليًا للحوسبة، إذ توفر حلولًا فعّالة من حيث التكلفة وقابلة للتوسع ومرنة للمؤسسات في مختلف القطاعات. ومن خلال الاستفادة من مزاياها ومواءمتها مع نماذج النشر والخدمة المناسبة، تستطيع المؤسسات دفع عجلة الابتكار، وتحسين الكفاءة، والتكيف مع احتياجات الأعمال المتغيرة.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>الشريحة 19 — تذكّر (<bdi class="english">Remember</bdi>)</h2>
+    <ul>
+      <li>افهم احتياجاتك ومتطلباتك المحددة عند اختيار نموذج النشر السحابي ونموذج الخدمة.</li>
+      <li>أعطِ الأولوية للتدابير الأمنية، مثل تشفير البيانات وضوابط الوصول (<bdi class="english">access controls</bdi>)، للحماية من الوصول غير المصرح به.</li>
+      <li>خطط للتعافي من الكوارث والتوافر العالي لضمان استمرارية الأعمال.</li>
+      <li>راقب استخدام الموارد وحسّنه باستمرار لتحقيق الأداء الأمثل وتوفير التكاليف.</li>
+      <li>قيّم بنية السحابة بانتظام وكيّفها مع احتياجات الأعمال المتغيرة والتقنيات الناشئة.</li>
+    </ul>
+  </section>
+
+  <section class="slide cover">
+    <h2>الشريحة 20 — شكرًا لكم (<bdi class="english">THANK YOU</bdi>)</h2>
+  </section>
+
+  <p class="credit">بيانات الإسناد الواردة في العرض: الدكتور جاي ساراف (<bdi class="english">Dr. Jay Sarraf</bdi>)، كلية هندسة الحاسوب (<bdi class="english">School of Computer Engineering</bdi>)، جامعة كيت المعتمدة (<bdi class="english">KIIT Deemed to be University</bdi>). يظهر هذا الإسناد كتذييل متكرر في الشرائح الأصلية.</p>
+</main>
+</body>
+</html>

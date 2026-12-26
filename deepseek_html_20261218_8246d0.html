@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الخوارزميات الشاملة + Adversarial Search + Pause (مُصحَّح)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --accent2:#a78bfa;
+    --good:#22c55e; --bad:#ef4444; --warn:#f59e0b; --text:#e2e8f0; --muted:#94a3b8;
+    --bfs:#0ea5e9; --dfs:#8b5cf6; --ids:#06b6d4; --ucs:#f97316;
+    --greedy:#e11d48; --astar:#10b981; --csp:#ec4899;
+    --max:#22c55e; --min:#ef4444; --prune:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:'Segoe UI',Tahoma,sans-serif; background:var(--bg); color:var(--text); line-height:1.8}
+  header{background:linear-gradient(135deg,#0e7490,#7c3aed,#c2410c,#047857,#be123c,#be185d,#1e40af); padding:30px 20px; text-align:center}
+  header h1{margin:0; font-size:1.7rem}
+  header p{color:#e0f2fe; margin-top:8px}
+  main{max-width:1280px; margin:auto; padding:25px 18px}
+  section{background:var(--card); border-radius:16px; padding:22px; margin-bottom:26px; box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  h2{color:var(--accent); border-right:4px solid var(--accent); padding-right:12px}
+  h3{color:var(--accent2)}
+  code,pre{font-family:'Consolas',monospace; background:#0b1220; color:#7dd3fc; border-radius:8px; direction:ltr; text-align:left}
+  pre{padding:14px; overflow-x:auto; font-size:.88rem; line-height:1.5}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  @media(max-width:850px){.grid{grid-template-columns:1fr}}
+  .tag{display:inline-block; padding:2px 10px; border-radius:20px; font-size:.78rem; font-weight:bold; color:#fff}
+  .tag.bfs{background:var(--bfs)} .tag.dfs{background:var(--dfs)}
+  .tag.ids{background:var(--ids)} .tag.ucs{background:var(--ucs)}
+  .tag.greedy{background:var(--greedy)} .tag.astar{background:var(--astar)}
+  .tag.csp{background:var(--csp)}
+  .tag.minimax{background:var(--max)} .tag.alphabeta{background:var(--prune); color:#000}
+  .tag.good{background:var(--good)} .tag.bad{background:var(--bad)}
+
+  table{width:100%; border-collapse:collapse; margin-top:10px}
+  th,td{border:1px solid #334155; padding:9px; text-align:center; font-size:.86rem}
+  th{background:#334155; color:#7dd3fc}
+  tr:nth-child(even){background:#172033}
+
+  .note{background:#1e3a8a33; border-right:4px solid var(--warn); padding:11px; border-radius:8px; margin:11px 0}
+  .danger{background:#7f1d1d33; border-right:4px solid var(--bad); padding:11px; border-radius:8px; margin:11px 0}
+  .success{background:#14532d33; border-right:4px solid var(--good); padding:11px; border-radius:8px; margin:11px 0}
+
+  button{background:var(--accent); color:#0f172a; border:none; padding:9px 18px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:.95rem; transition:transform .15s; margin:4px}
+  button:hover{transform:translateY(-2px)}
+  button.bfs{background:var(--bfs); color:#fff}
+  button.dfs{background:var(--dfs); color:#fff}
+  button.ids{background:var(--ids); color:#fff}
+  button.ucs{background:var(--ucs); color:#fff}
+  button.greedy{background:var(--greedy); color:#fff}
+  button.astar{background:var(--astar); color:#fff}
+  button.csp{background:var(--csp); color:#fff}
+  button.minimax{background:var(--max); color:#0f172a}
+  button.alphabeta{background:var(--prune); color:#000}
+  button.ghost{background:#334155; color:#e2e8f0}
+  button.pause{background:#f59e0b; color:#000}
+  button.pause.paused{background:#22c55e; color:#000}
+  .controls{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0}
+
+  /* SVG Tree */
+  .svg-wrap{background:#0b1220; border-radius:12px; padding:10px; overflow-x:auto}
+  svg{display:block; margin:auto; max-width:100%; height:auto}
+  .edge{stroke:#475569; stroke-width:2.5; fill:none; transition:stroke .4s, stroke-width .4s}
+  .edge.active{stroke:#fbbf24; stroke-width:4}
+  .edge.solution{stroke:var(--good); stroke-width:4.5}
+  .edge.pruned{stroke:var(--prune); stroke-width:3; stroke-dasharray:6 4}
+  .edge-label{fill:#fbbf24; font-size:11px; font-weight:bold; direction:ltr}
+
+  .gnode circle{fill:#1e293b; stroke:#64748b; stroke-width:3; transition:all .4s}
+  .gnode text{fill:#e2e8f0; font-size:15px; font-weight:bold; text-anchor:middle; dominant-baseline:central; direction:ltr}
+  .gnode.max circle{stroke:var(--max)}
+  .gnode.min circle{stroke:var(--min)}
+
+  /* ===== ألوان الزيارة لكل خوارزمية ===== */
+  .gnode.visited circle{stroke:#fbbf24; fill:#422006; filter:drop-shadow(0 0 8px #fbbf24)}
+  .gnode.dfs-visited circle{stroke:var(--dfs); fill:#2e1065; filter:drop-shadow(0 0 8px var(--dfs))}
+  .gnode.ids-visited circle{stroke:var(--ids); fill:#083344; filter:drop-shadow(0 0 8px var(--ids))}
+  .gnode.ucs-visited circle{stroke:var(--ucs); fill:#431407; filter:drop-shadow(0 0 8px var(--ucs))}
+  .gnode.greedy-visited circle{stroke:var(--greedy); fill:#4c0519; filter:drop-shadow(0 0 8px var(--greedy))}
+  .gnode.astar-visited circle{stroke:var(--astar); fill:#022c22; filter:drop-shadow(0 0 8px var(--astar))}
+  .gnode.goal circle{stroke:var(--good); fill:#14532d; filter:drop-shadow(0 0 12px var(--good))}
+  .gnode.best circle{stroke:var(--good); fill:#14532d; filter:drop-shadow(0 0 12px var(--good))}
+  .gnode.pruned circle{stroke:var(--prune); fill:#451a03; opacity:0.5; stroke-dasharray:6 4}
+  .gnode .val{fill:#fbbf24; font-size:11px; font-weight:bold; direction:ltr}
+  .gnode .order{fill:#fbbf24; font-size:11px; font-weight:bold; direction:ltr}
+
+  /* CSP */
+  .assign-box{background:#0b1220; border-radius:10px; padding:14px; margin:10px 0; border:1px solid #334155; display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+  .assign-item{padding:8px 16px; border-radius:10px; background:#1e293b; border:2px solid #475569; font-family:monospace; font-weight:bold; direction:ltr}
+  .assign-item.red{border-color:#ef4444; background:#7f1d1d55}
+  .assign-item.green{border-color:#22c55e; background:#14532d55}
+  .assign-item.blue{border-color:#3b82f6; background:#1e3a8a55}
+  .assign-item.empty{border-style:dashed; color:var(--muted)}
+
+  .csp-svg{max-width:520px}
+  .csp-node circle{fill:#1e293b; stroke:#64748b; stroke-width:3; transition:all .4s}
+  .csp-node text{fill:#e2e8f0; font-size:18px; font-weight:bold; text-anchor:middle; dominant-baseline:central; direction:ltr}
+  .csp-node .color-label{font-size:12px; fill:#fbbf24; text-anchor:middle; dominant-baseline:central}
+  .csp-node.red circle{fill:#ef4444; stroke:#fca5a5; filter:drop-shadow(0 0 10px #ef4444)}
+  .csp-node.green circle{fill:#22c55e; stroke:#86efac; filter:drop-shadow(0 0 10px #22c55e)}
+  .csp-node.blue circle{fill:#3b82f6; stroke:#93c5fd; filter:drop-shadow(0 0 10px #3b82f6)}
+  .csp-node.conflict circle{stroke:#fbbf24; stroke-width:5; animation:pulse 0.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+  .tt-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:12px}
+  @media(max-width:700px){.tt-grid{grid-template-columns:repeat(2, 1fr)}}
+  .tt-slot{background:#0b1220; border-radius:10px; padding:12px; border:2px solid #334155}
+  .tt-slot h4{margin:0 0 8px 0; font-size:.85rem; color:var(--accent)}
+  .tt-course{background:#1e293b; padding:6px 10px; border-radius:8px; margin:4px 0; font-size:.82rem; border-right:3px solid var(--csp)}
+  .tt-course.empty{color:var(--muted); border-right-color:#475569; font-style:italic}
+
+  .log{max-height:360px; overflow-y:auto; padding-left:4px}
+  .step{background:#0b1220; border-right:3px solid var(--accent); padding:8px 13px; margin:6px 0; border-radius:8px; font-size:.88rem}
+  .step b{color:#fbbf24}
+  .step.max{border-right-color:var(--max)}
+  .step.min{border-right-color:var(--min)}
+  .step.prune{border-right-color:var(--prune)}
+
+  .quiz-block{background:#0b1220; border-radius:10px; padding:14px; margin:10px 0; border:1px solid #334155}
+  .quiz-q{font-weight:bold; margin-bottom:8px}
+  .quiz-option{display:block; background:#1e293b; padding:9px 13px; border-radius:8px; margin:6px 0; cursor:pointer; border:2px solid transparent; transition:all .2s; font-size:.92rem}
+  .quiz-option:hover{border-color:var(--accent)}
+  .quiz-option.correct{border-color:var(--good); background:#14532d55}
+  .quiz-option.wrong{border-color:var(--bad); background:#7f1d1d55}
+  .quiz-explain{font-size:.85rem; color:var(--muted); margin-top:6px; display:none}
+  .quiz-block.answered .quiz-explain{display:block}
+  .score-bar{background:#0b1220; padding:14px; border-radius:10px; margin-bottom:15px; text-align:center; font-size:1.1rem; border:1px solid #334155}
+  .score-bar b{color:#fbbf24; font-size:1.3rem}
+
+  .ttt-board{display:grid; grid-template-columns:repeat(3, 80px); gap:4px; margin:15px auto; background:#475569; padding:6px; border-radius:10px; width:fit-content}
+  .ttt-cell{width:80px; height:80px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; font-weight:bold; background:#0b1220; border-radius:6px; cursor:pointer; transition:all .2s}
+  .ttt-cell:hover{background:#1e293b}
+  .ttt-cell.x{color:#38bdf8}
+  .ttt-cell.o{color:#ec4899}
+
+  .pause-indicator{
+    display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%);
+    background:#f59e0b; color:#000; padding:10px 25px; border-radius:30px;
+    font-weight:bold; font-size:1rem; z-index:9999; box-shadow:0 4px 20px rgba(0,0,0,.5);
+    animation:pulseBg 1s infinite;
+  }
+  .pause-indicator.show{display:block}
+  @keyframes pulseBg{0%,100%{opacity:1}50%{opacity:0.7}}
+</style>
+</head>
+<body>
+
+<div class="pause-indicator" id="pauseIndicator">⏸️ متوقف مؤقتاً — اضغط استئناف للمتابعة</div>
+
+<header>
+  <h1>🧠 الخوارزميات الشاملة + Adversarial Search</h1>
+  <p>BFS • DFS • IDS • UCS • Greedy • A* • CSP • Minimax • Alpha-Beta</p>
+</header>
+
+<main>
+
+<!-- ============================================================= -->
+<!-- ==================== PART 1: fhjewfkjdsfjskdffffffffffffffffffffffffffffffffffff========================= -->
+<!-- ============================================================= -->
+<section>
+  <h2>1️⃣ الشجرة العميقة (S → Z1..Z6)</h2>
+  <p>الهدف: أي عقدة من <b>Z1..Z6</b>. التكاليف على الأضلاع، h لكل عقدة.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1100 560" id="deepSvg">
+      <line class="edge" id="de-S-A" x1="550" y1="50" x2="280" y2="140"/>
+      <line class="edge" id="de-S-B" x1="550" y1="50" x2="550" y2="140"/>
+      <line class="edge" id="de-S-C" x1="550" y1="50" x2="820" y2="140"/>
+      <line class="edge" id="de-A-D" x1="280" y1="140" x2="180" y2="250"/>
+      <line class="edge" id="de-A-E" x1="280" y1="140" x2="380" y2="250"/>
+      <line class="edge" id="de-B-F" x1="550" y1="140" x2="480" y2="250"/>
+      <line class="edge" id="de-B-G" x1="550" y1="140" x2="620" y2="250"/>
+      <line class="edge" id="de-C-H" x1="820" y1="140" x2="760" y2="250"/>
+      <line class="edge" id="de-C-I" x1="820" y1="140" x2="920" y2="250"/>
+      <line class="edge" id="de-D-J" x1="180" y1="250" x2="120" y2="360"/>
+      <line class="edge" id="de-E-K" x1="380" y1="250" x2="330" y2="360"/>
+      <line class="edge" id="de-E-L" x1="380" y1="250" x2="440" y2="360"/>
+      <line class="edge" id="de-F-M" x1="480" y1="250" x2="530" y2="360"/>
+      <line class="edge" id="de-G-N" x1="620" y1="250" x2="650" y2="360"/>
+      <line class="edge" id="de-H-O" x1="760" y1="250" x2="730" y2="360"/>
+      <line class="edge" id="de-I-P" x1="920" y1="250" x2="880" y2="360"/>
+      <line class="edge" id="de-J-Q" x1="120" y1="360" x2="80" y2="470"/>
+      <line class="edge" id="de-K-Z1" x1="330" y1="360" x2="200" y2="470"/>
+      <line class="edge" id="de-L-Z2" x1="440" y1="360" x2="380" y2="470"/>
+      <line class="edge" id="de-M-Z3" x1="530" y1="360" x2="550" y2="470"/>
+      <line class="edge" id="de-N-Z4" x1="650" y1="360" x2="680" y2="470"/>
+      <line class="edge" id="de-O-Z5" x1="730" y1="360" x2="820" y2="470"/>
+      <line class="edge" id="de-P-Z6" x1="880" y1="360" x2="960" y2="470"/>
+
+      <text class="edge-label" x="400" y="88">2</text>
+      <text class="edge-label" x="540" y="100">5</text>
+      <text class="edge-label" x="700" y="88">3</text>
+      <text class="edge-label" x="215" y="190">4</text>
+      <text class="edge-label" x="345" y="190">1</text>
+      <text class="edge-label" x="500" y="190">2</text>
+      <text class="edge-label" x="595" y="190">6</text>
+      <text class="edge-label" x="775" y="190">1</text>
+      <text class="edge-label" x="885" y="190">4</text>
+      <text class="edge-label" x="135" y="300">3</text>
+      <text class="edge-label" x="340" y="300">2</text>
+      <text class="edge-label" x="425" y="300">5</text>
+      <text class="edge-label" x="495" y="300">1</text>
+      <text class="edge-label" x="650" y="300">3</text>
+      <text class="edge-label" x="735" y="300">2</text>
+      <text class="edge-label" x="915" y="300">1</text>
+      <text class="edge-label" x="85" y="410">2</text>
+      <text class="edge-label" x="250" y="410">4</text>
+      <text class="edge-label" x="395" y="410">3</text>
+      <text class="edge-label" x="530" y="410">1</text>
+      <text class="edge-label" x="675" y="410">2</text>
+      <text class="edge-label" x="785" y="410">3</text>
+      <text class="edge-label" x="935" y="410">5</text>
+
+      <g class="gnode" id="dn-S"><circle cx="550" cy="50" r="26"/><text x="550" y="45">S</text><text class="val" x="550" y="70">g=0 h=9</text></g>
+      <g class="gnode" id="dn-A"><circle cx="280" cy="140" r="24"/><text x="280" y="135">A</text><text class="val" x="280" y="160">g=2 h=7</text></g>
+      <g class="gnode" id="dn-B"><circle cx="550" cy="140" r="24"/><text x="550" y="135">B</text><text class="val" x="550" y="160">g=5 h=4</text></g>
+      <g class="gnode" id="dn-C"><circle cx="820" cy="140" r="24"/><text x="820" y="135">C</text><text class="val" x="820" y="160">g=3 h=6</text></g>
+      <g class="gnode" id="dn-D"><circle cx="180" cy="250" r="24"/><text x="180" y="245">D</text><text class="val" x="180" y="270">g=6 h=8</text></g>
+      <g class="gnode" id="dn-E"><circle cx="380" cy="250" r="24"/><text x="380" y="245">E</text><text class="val" x="380" y="270">g=3 h=3</text></g>
+      <g class="gnode" id="dn-F"><circle cx="480" cy="250" r="24"/><text x="480" y="245">F</text><text class="val" x="480" y="270">g=7 h=5</text></g>
+      <g class="gnode" id="dn-G"><circle cx="620" cy="250" r="24"/><text x="620" y="245">G</text><text class="val" x="620" y="270">g=11 h=2</text></g>
+      <g class="gnode" id="dn-H"><circle cx="760" cy="250" r="24"/><text x="760" y="245">H</text><text class="val" x="760" y="270">g=4 h=5</text></g>
+      <g class="gnode" id="dn-I"><circle cx="920" cy="250" r="24"/><text x="920" y="245">I</text><text class="val" x="920" y="270">g=7 h=6</text></g>
+      <g class="gnode" id="dn-J"><circle cx="120" cy="360" r="24"/><text x="120" y="355">J</text><text class="val" x="120" y="380">g=9 h=7</text></g>
+      <g class="gnode" id="dn-K"><circle cx="330" cy="360" r="24"/><text x="330" y="355">K</text><text class="val" x="330" y="380">g=5 h=2</text></g>
+      <g class="gnode" id="dn-L"><circle cx="440" cy="360" r="24"/><text x="440" y="355">L</text><text class="val" x="440" y="380">g=8 h=4</text></g>
+      <g class="gnode" id="dn-M"><circle cx="530" cy="360" r="24"/><text x="530" y="355">M</text><text class="val" x="530" y="380">g=8 h=3</text></g>
+      <g class="gnode" id="dn-N"><circle cx="650" cy="360" r="24"/><text x="650" y="355">N</text><text class="val" x="650" y="380">g=14 h=1</text></g>
+      <g class="gnode" id="dn-O"><circle cx="730" cy="360" r="24"/><text x="730" y="355">O</text><text class="val" x="730" y="380">g=6 h=4</text></g>
+      <g class="gnode" id="dn-P"><circle cx="880" cy="360" r="24"/><text x="880" y="355">P</text><text class="val" x="880" y="380">g=8 h=3</text></g>
+      <g class="gnode" id="dn-Q"><circle cx="80" cy="470" r="24"/><text x="80" y="465">Q</text><text class="val" x="80" y="490">g=11 h=9</text></g>
+      <g class="gnode" id="dn-Z1"><circle cx="200" cy="470" r="24"/><text x="200" y="465">Z1</text><text class="val" x="200" y="490">g=9 h=0</text></g>
+      <g class="gnode" id="dn-Z2"><circle cx="380" cy="470" r="24"/><text x="380" y="465">Z2</text><text class="val" x="380" y="490">g=11 h=0</text></g>
+      <g class="gnode" id="dn-Z3"><circle cx="550" cy="470" r="24"/><text x="550" y="465">Z3</text><text class="val" x="550" y="490">g=9 h=0</text></g>
+      <g class="gnode" id="dn-Z4"><circle cx="680" cy="470" r="24"/><text x="680" y="465">Z4</text><text class="val" x="680" y="490">g=16 h=0</text></g>
+      <g class="gnode" id="dn-Z5"><circle cx="820" cy="470" r="24"/><text x="820" y="465">Z5</text><text class="val" x="820" y="490">g=9 h=0</text></g>
+      <g class="gnode" id="dn-Z6"><circle cx="960" cy="470" r="24"/><text x="960" y="465">Z6</text><text class="val" x="960" y="490">g=13 h=0</text></g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button class="bfs" onclick="runAlg('bfs')">▶ BFS</button>
+    <button class="dfs" onclick="runAlg('dfs')">▶ DFS</button>
+    <button class="ids" onclick="runAlg('ids')">▶ IDS</button>
+    <button class="ucs" onclick="runAlg('ucs')">▶ UCS</button>
+    <button class="greedy" onclick="runAlg('greedy')">▶ Greedy</button>
+    <button class="astar" onclick="runAlg('astar')">▶ A*</button>
+    <button class="pause" id="pauseBtn1" onclick="togglePause1()">⏸️ إيقاف مؤقت</button>
+    <button class="ghost" onclick="resetAll()">🔄 إعادة تعيين</button>
+  </div>
+
+  <div id="frontierBox" style="display:none; background:#0b1220; border-radius:10px; padding:12px; margin:10px 0; border:1px solid #334155">
+    <div class="title" id="frontierTitle" style="color:#94a3b8; font-size:.8rem">Frontier</div>
+    <div id="frontierContent"></div>
+  </div>
+
+  <div id="solutionBox"></div>
+  <div class="log" id="logBox"></div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ==================== PART 2: CSP ============================ -->
+<!-- ============================================================= -->
+<section>
+  <h2>2️⃣ CSP — Constraint Satisfaction (Backtracking)</h2>
+  <p>تلوين الخريطة + جدولة المواد — كما في السابق.</p>
+
+  <div class="grid">
+    <div>
+      <h3>🎨 تلوين الخريطة (A,B,C,D)</h3>
+      <div style="background:#0b1220; border-radius:12px; padding:15px; display:flex; justify-content:center">
+        <svg class="csp-svg" viewBox="0 0 400 400" id="mapSvg">
+          <line x1="200" y1="70" x2="120" y2="200" stroke="#475569" stroke-width="3"/>
+          <line x1="200" y1="70" x2="280" y2="200" stroke="#475569" stroke-width="3"/>
+          <line x1="120" y1="200" x2="280" y2="200" stroke="#475569" stroke-width="3" stroke-dasharray="8 4"/>
+          <line x1="120" y1="200" x2="200" y2="330" stroke="#475569" stroke-width="3"/>
+          <line x1="280" y1="200" x2="200" y2="330" stroke="#475569" stroke-width="3"/>
+          <g class="csp-node" id="mn-A"><circle cx="200" cy="70" r="36"/><text x="200" y="65">A</text><text class="color-label" x="200" y="82" id="ml-A">?</text></g>
+          <g class="csp-node" id="mn-B"><circle cx="120" cy="200" r="36"/><text x="120" y="195">B</text><text class="color-label" x="120" y="212" id="ml-B">?</text></g>
+          <g class="csp-node" id="mn-C"><circle cx="280" cy="200" r="36"/><text x="280" y="195">C</text><text class="color-label" x="280" y="212" id="ml-C">?</text></g>
+          <g class="csp-node" id="mn-D"><circle cx="200" cy="330" r="36"/><text x="200" y="325">D</text><text class="color-label" x="200" y="342" id="ml-D">?</text></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button class="csp" onclick="runMapColoring()">▶ تلوين الخريطة</button>
+        <button class="pause" id="pauseBtn2" onclick="togglePause2()">⏸️ إيقاف مؤقت</button>
+        <button class="ghost" onclick="resetMap()">🔄</button>
+      </div>
+      <div class="assign-box" id="mapAssignBox"></div>
+      <div class="log" id="mapLog"></div>
+    </div>
+    <div>
+      <h3>📅 جدولة المواد</h3>
+      <div id="ttGrid" class="tt-grid" style="grid-template-columns:repeat(2,1fr)"></div>
+      <div class="controls">
+        <button class="csp" onclick="runTimetabling()">▶ جدولة المواد</button>
+        <button class="pause" id="pauseBtn3" onclick="togglePause3()">⏸️ إيقاف مؤقت</button>
+        <button class="ghost" onclick="resetTimetable()">🔄</button>
+      </div>
+      <div class="log" id="ttLog"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ============ PART 3: ADVERSARIAL SEARCH ===================== -->
+<!-- ============================================================= -->
+<section>
+  <h2>3️⃣ Adversarial Search — Minimax & Alpha-Beta</h2>
+
+  <div class="grid">
+    <div class="box minimax" style="border:2px dashed var(--max); border-radius:12px; padding:16px">
+      <h3><span class="tag minimax">Minimax</span> الخصائص</h3>
+      <ul>
+        <li><b>Max:</b> لاعبنا (يحاول تعظيم النتيجة)</li>
+        <li><b>Min:</b> الخصم (يحاول تقليل النتيجة)</li>
+        <li><b>Utility:</b> قيمة الحالة النهائية (فوز=+1، خسارة=-1، تعادل=0)</li>
+        <li>يستكشف الشجرة كاملة (بطيء للألعاب الكبيرة)</li>
+      </ul>
+    </div>
+    <div class="box alphabeta" style="border:2px dashed var(--prune); border-radius:12px; padding:16px">
+      <h3><span class="tag alphabeta">Alpha-Beta</span> الخصائص</h3>
+      <ul>
+        <li><b>Alpha (α):</b> أفضل قيمة مضمونة لـ Max</li>
+        <li><b>Beta (β):</b> أفضل قيمة مضمونة لـ Min</li>
+        <li><b>Pruning:</b> قطع الفروع التي لا تؤثر على القرار</li>
+        <li>يحسّن الأداء بشكل كبير (قد يوصل O(b<sup>d/2</sup>))</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="formula" style="background:#0b1220; padding:14px; border-radius:10px; text-align:center; font-size:1.1rem; direction:ltr; color:#fbbf24; margin:10px 0">
+    Minimax: Max ← max(min(...)), Min ← min(max(...))
+  </div>
+
+  <h3>🌳 شجرة الواجب (A → O)</h3>
+  <p>
+    A (Max) → B, C (Min) → D,E,F,G (Max) → H,I,J,K,L,M,N,O (Terminal)
+    <br>القيم النهائية: H=-1, I=4, J=2, K=6, L=-3, M=-5, N=0, O=7
+  </p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1100 560" id="gameSvg">
+      <line class="edge" id="ge-A-B" x1="550" y1="50" x2="300" y2="150"/>
+      <line class="edge" id="ge-A-C" x1="550" y1="50" x2="800" y2="150"/>
+      <line class="edge" id="ge-B-D" x1="300" y1="150" x2="180" y2="270"/>
+      <line class="edge" id="ge-B-E" x1="300" y1="150" x2="420" y2="270"/>
+      <line class="edge" id="ge-C-F" x1="800" y1="150" x2="680" y2="270"/>
+      <line class="edge" id="ge-C-G" x1="800" y1="150" x2="920" y2="270"/>
+      <line class="edge" id="ge-D-H" x1="180" y1="270" x2="100" y2="420"/>
+      <line class="edge" id="ge-D-I" x1="180" y1="270" x2="260" y2="420"/>
+      <line class="edge" id="ge-E-J" x1="420" y1="270" x2="340" y2="420"/>
+      <line class="edge" id="ge-E-K" x1="420" y1="270" x2="500" y2="420"/>
+      <line class="edge" id="ge-F-L" x1="680" y1="270" x2="600" y2="420"/>
+      <line class="edge" id="ge-F-M" x1="680" y1="270" x2="760" y2="420"/>
+      <line class="edge" id="ge-G-N" x1="920" y1="270" x2="840" y2="420"/>
+      <line class="edge" id="ge-G-O" x1="920" y1="270" x2="1000" y2="420"/>
+
+      <g class="gnode max" id="gn-A"><circle cx="550" cy="50" r="28"/><text x="550" y="45">A</text><text class="val" x="550" y="72" id="gv-A"></text></g>
+      <g class="gnode min" id="gn-B"><circle cx="300" cy="150" r="26"/><text x="300" y="145">B</text><text class="val" x="300" y="170" id="gv-B"></text></g>
+      <g class="gnode min" id="gn-C"><circle cx="800" cy="150" r="26"/><text x="800" y="145">C</text><text class="val" x="800" y="170" id="gv-C"></text></g>
+      <g class="gnode max" id="gn-D"><circle cx="180" cy="270" r="26"/><text x="180" y="265">D</text><text class="val" x="180" y="290" id="gv-D"></text></g>
+      <g class="gnode max" id="gn-E"><circle cx="420" cy="270" r="26"/><text x="420" y="265">E</text><text class="val" x="420" y="290" id="gv-E"></text></g>
+      <g class="gnode max" id="gn-F"><circle cx="680" cy="270" r="26"/><text x="680" y="265">F</text><text class="val" x="680" y="290" id="gv-F"></text></g>
+      <g class="gnode max" id="gn-G"><circle cx="920" cy="270" r="26"/><text x="920" y="265">G</text><text class="val" x="920" y="290" id="gv-G"></text></g>
+      <g class="gnode" id="gn-H"><circle cx="100" cy="420" r="24"/><text x="100" y="415">H</text><text class="val" x="100" y="440">-1</text></g>
+      <g class="gnode" id="gn-I"><circle cx="260" cy="420" r="24"/><text x="260" y="415">I</text><text class="val" x="260" y="440">4</text></g>
+      <g class="gnode" id="gn-J"><circle cx="340" cy="420" r="24"/><text x="340" y="415">J</text><text class="val" x="340" y="440">2</text></g>
+      <g class="gnode" id="gn-K"><circle cx="500" cy="420" r="24"/><text x="500" y="415">K</text><text class="val" x="500" y="440">6</text></g>
+      <g class="gnode" id="gn-L"><circle cx="600" cy="420" r="24"/><text x="600" y="415">L</text><text class="val" x="600" y="440">-3</text></g>
+      <g class="gnode" id="gn-M"><circle cx="760" cy="420" r="24"/><text x="760" y="415">M</text><text class="val" x="760" y="440">-5</text></g>
+      <g class="gnode" id="gn-N"><circle cx="840" cy="420" r="24"/><text x="840" y="415">N</text><text class="val" x="840" y="440">0</text></g>
+      <g class="gnode" id="gn-O"><circle cx="1000" cy="420" r="24"/><text x="1000" y="415">O</text><text class="val" x="1000" y="440">7</text></g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button class="minimax" onclick="runMinimax()">▶ Minimax</button>
+    <button class="alphabeta" onclick="runAlphaBeta()">▶ Alpha-Beta Pruning</button>
+    <button class="pause" id="pauseBtn4" onclick="togglePause4()">⏸️ إيقاف مؤقت</button>
+    <button class="ghost" onclick="resetGame()">🔄 إعادة تعيين</button>
+  </div>
+
+  <div id="gameSolution"></div>
+  <div class="log" id="gameLog"></div>
+
+  <h3>📊 نتائج Minimax vs Alpha-Beta</h3>
+  <table>
+    <tr>
+      <th>الخوارزمية</th>
+      <th>القيمة الجذر</th>
+      <th>أفضل حركة</th>
+      <th>العقد المقيمة</th>
+      <th>الفروع المقطوعة</th>
+    </tr>
+    <tr>
+      <td><span class="tag minimax">Minimax</span></td>
+      <td>4</td>
+      <td>A → B</td>
+      <td>15 (كل العقد)</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><span class="tag alphabeta">Alpha-Beta</span></td>
+      <td>4</td>
+      <td>A → B</td>
+      <td>~11</td>
+      <td>~4 (تُقطع)</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ============================================================= -->
+<!-- ============ PART 4: TIC-TAC-TOE ============================ -->
+<!-- ============================================================= -->
+<section>
+  <h2>4️⃣ مثال Tic-Tac-Toe (Minimax)</h2>
+  <p>العب ضد الذكاء الاصطناعي (X أنت، O الحاسوب).</p>
+  <div class="ttt-board" id="tttBoard"></div>
+  <div class="controls">
+    <button class="ghost" onclick="resetTTT()">🔄 لعبة جديدة</button>
+  </div>
+  <div id="tttStatus" style="text-align:center; font-size:1.1rem; margin-top:10px"></div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ============ PART 5: QUIZ =================================== -->
+<!-- ============================================================= -->
+<section>
+  <h2>5️⃣ أسئلة شاملة (Adversarial + CSP + Search)</h2>
+  <div class="score-bar">النتيجة: <b id="score">0</b> / <span id="total">0</span></div>
+  <div id="quizContainer"></div>
+  <div class="controls">
+    <button class="ghost" onclick="resetQuiz()">🔄 إعادة الاختبار</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ============================================================= */
+/* ==================== PAUSE SYSTEM ============================ */
+/* ============================================================= */
+
+const pauseState = { part1: false, part2: false, part3: false, part4: false };
+
+function showPauseIndicator(show) {
+  const el = document.getElementById('pauseIndicator');
+  if (show) el.classList.add('show');
+  else el.classList.remove('show');
+}
+
+function togglePause1() {
+  pauseState.part1 = !pauseState.part1;
+  updatePauseBtn(1, pauseState.part1);
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+function togglePause2() {
+  pauseState.part2 = !pauseState.part2;
+  updatePauseBtn(2, pauseState.part2);
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+function togglePause3() {
+  pauseState.part3 = !pauseState.part3;
+  updatePauseBtn(3, pauseState.part3);
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+function togglePause4() {
+  pauseState.part4 = !pauseState.part4;
+  updatePauseBtn(4, pauseState.part4);
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+
+function updatePauseBtn(num, paused) {
+  const btn = document.getElementById('pauseBtn' + num);
+  if (!btn) return;
+  if (paused) {
+    btn.classList.add('paused');
+    btn.textContent = '▶️ استئناف';
+  } else {
+    btn.classList.remove('paused');
+    btn.textContent = '⏸️ إيقاف مؤقت';
+  }
+}
+
+/* ============================================================= */
+/* ============ PART 1: الشجرة والخوارزميات ==================== */
+/* ============================================================= */
+
+const ADJ = {
+  S:[['A',2],['B',5],['C',3]],
+  A:[['D',4],['E',1]],
+  B:[['F',2],['G',6]],
+  C:[['H',1],['I',4]],
+  D:[['J',3]],
+  E:[['K',2],['L',5]],
+  F:[['M',1]],
+  G:[['N',3]],
+  H:[['O',2]],
+  I:[['P',1]],
+  J:[['Q',2]],
+  K:[['Z1',4]],
+  L:[['Z2',3]],
+  M:[['Z3',1]],
+  N:[['Z4',2]],
+  O:[['Z5',3]],
+  P:[['Z6',5]],
+  Q:[], Z1:[], Z2:[], Z3:[], Z4:[], Z5:[], Z6:[]
+};
+const H = {
+  S:9, A:7, B:4, C:6,
+  D:8, E:3, F:5, G:2, H:5, I:6,
+  J:7, K:2, L:4, M:3, N:1, O:4, P:3,
+  Q:9, Z1:0, Z2:0, Z3:0, Z4:0, Z5:0, Z6:0
+};
+const NODES = ['S','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','Z1','Z2','Z3','Z4','Z5','Z6'];
+const GOALS = ['Z1','Z2','Z3','Z4','Z5','Z6'];
+const EDGES = ['S-A','S-B','S-C','A-D','A-E','B-F','B-G','C-H','C-I','D-J','E-K','E-L','F-M','G-N','H-O','I-P','J-Q','K-Z1','L-Z2','M-Z3','N-Z4','O-Z5','P-Z6'];
+
+let timers = [];
+
+function resetAll(){
+  timers.forEach(clearTimeout); timers = [];
+  pauseState.part1 = false;
+  updatePauseBtn(1, false);
+  NODES.forEach(n=>{
+    const g = document.getElementById('dn-'+n);
+    if(g){ g.classList.remove('visited','dfs-visited','ids-visited','ucs-visited','greedy-visited','astar-visited','goal','best','pruned'); }
+  });
+  EDGES.forEach(e=>{
+    const el = document.getElementById('de-'+e);
+    if(el) el.classList.remove('active','solution','pruned');
+  });
+  document.getElementById('logBox').innerHTML = '';
+  document.getElementById('solutionBox').innerHTML = '';
+  document.getElementById('frontierBox').style.display = 'none';
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+
+function log(msg, type){
+  const box = document.getElementById('logBox');
+  const d = document.createElement('div');
+  d.className = 'step ' + (type && type !== 'bfs' ? type : '');
+  d.innerHTML = msg;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showFrontier(title, items){
+  const fb = document.getElementById('frontierBox');
+  fb.style.display = 'block';
+  document.getElementById('frontierTitle').textContent = title;
+  const c = document.getElementById('frontierContent');
+  c.innerHTML = '';
+  items.forEach((it,i)=>{
+    const s = document.createElement('span');
+    s.style.cssText = 'display:inline-block; padding:4px 10px; margin:3px; border-radius:8px; background:#1e293b; border:1px solid #475569; font-size:.82rem; font-family:monospace';
+    if(i===0) s.style.cssText += '; border-color:#fbbf24; background:#422006; color:#fbbf24; font-weight:bold';
+    s.textContent = it.node + (it.cost!==undefined?` (g=${it.cost})`:'') + (it.f!==undefined?` (f=${it.f})`:'');
+    c.appendChild(s);
+  });
+}
+
+function showSolution(path, cost){
+  const box = document.getElementById('solutionBox');
+  let html = '<div style="background:#14532d33; border:2px solid #22c55e; border-radius:10px; padding:12px; margin:10px 0"><b>🎯 الحل:</b> ';
+  path.forEach((n,i)=>{ html += `<span style="display:inline-block; padding:4px 12px; border-radius:20px; background:#14532d; margin:3px; font-family:monospace; font-weight:bold">${n}</span>`; if(i<path.length-1) html += ' → '; });
+  html += `<br><b>التكلفة:</b> ${cost}</div>`;
+  box.innerHTML = html;
+}
+
+// ✅ دالة جديدة لتلوين العقدة حسب الخوارزمية
+function markNodePart1(node, type){
+  const g = document.getElementById('dn-' + node);
+  if (!g) return;
+  // نزيل أي كلاس زيارة سابق
+  g.classList.remove('visited','dfs-visited','ids-visited','ucs-visited','greedy-visited','astar-visited');
+  if (GOALS.includes(node)) {
+    g.classList.add('goal');
+  } else {
+    g.classList.add(type + '-visited');
+  }
+}
+
+function waitIfPaused1() { return pauseState.part1; }
+
+function runBFS(){
+  resetAll(); log('<b>🚀 BFS</b> — FIFO', 'bfs');
+  let q = [{node:'S', path:['S'], cost:0}], vis = new Set(), ord = 0;
+  function step(){
+    if(waitIfPaused1()){ timers.push(setTimeout(step, 100)); return; }
+    if(!q.length) return;
+    showFrontier('Queue', q);
+    const cur = q.shift();
+    if(vis.has(cur.node)){ timers.push(setTimeout(step, 400)); return; }
+    vis.add(cur.node); ord++;
+    markNodePart1(cur.node, 'bfs'); // ✅ تلوين
+    log(`#${ord} <b>${cur.node}</b> — ${cur.path.join('→')}`);
+    if(GOALS.includes(cur.node)){ showSolution(cur.path, cur.cost); log(`🎯 ${cur.node}!`); return; }
+    ADJ[cur.node].forEach(([c,w])=>{ if(!vis.has(c)) q.push({node:c, path:[...cur.path,c], cost:cur.cost+w}); });
+    timers.push(setTimeout(step, 400));
+  }
+  step();
+}
+
+function runDFS(){
+  resetAll(); log('<b>🚀 DFS</b> — LIFO', 'dfs');
+  let s = [{node:'S', path:['S'], cost:0}], vis = new Set(), ord = 0;
+  function step(){
+    if(waitIfPaused1()){ timers.push(setTimeout(step, 100)); return; }
+    if(!s.length) return;
+    showFrontier('Stack', s);
+    const cur = s.pop();
+    if(vis.has(cur.node)){ timers.push(setTimeout(step, 400)); return; }
+    vis.add(cur.node); ord++;
+    markNodePart1(cur.node, 'dfs'); // ✅
+    log(`#${ord} <b>${cur.node}</b> — ${cur.path.join('→')}`);
+    if(GOALS.includes(cur.node)){ showSolution(cur.path, cur.cost); return; }
+    [...ADJ[cur.node]].reverse().forEach(([c,w])=>{ if(!vis.has(c)) s.push({node:c, path:[...cur.path,c], cost:cur.cost+w}); });
+    timers.push(setTimeout(step, 400));
+  }
+  step();
+}
+
+function runIDS(){
+  resetAll(); log('<b>🚀 IDS</b>', 'ids');
+  let limit = 0;
+  function runL(lim, cb){
+    let s = [{node:'S', path:['S'], cost:0, depth:0}], vis = new Set(), found = null;
+    function step(){
+      if(waitIfPaused1()){ timers.push(setTimeout(step, 100)); return; }
+      if(!s.length){ cb(found); return; }
+      const cur = s.pop();
+      if(cur.depth > lim){ timers.push(setTimeout(step, 200)); return; }
+      const k = cur.node+'@'+cur.depth;
+      if(vis.has(k)){ timers.push(setTimeout(step, 200)); return; }
+      vis.add(k);
+      markNodePart1(cur.node, 'ids'); // ✅
+      log(`[حد ${lim}] <b>${cur.node}</b> (عمق ${cur.depth})`);
+      if(GOALS.includes(cur.node)){ found = cur; showSolution(cur.path, cur.cost); cb(found); return; }
+      if(cur.depth < lim){
+        [...ADJ[cur.node]].reverse().forEach(([c,w])=>{
+          const k2 = c+'@'+(cur.depth+1);
+          if(!vis.has(k2)) s.push({node:c, path:[...cur.path,c], cost:cur.cost+w, depth:cur.depth+1});
+        });
+      }
+      timers.push(setTimeout(step, 200));
+    }
+    step();
+  }
+  function next(){
+    if(waitIfPaused1()){ timers.push(setTimeout(next, 100)); return; }
+    if(limit > 4) return;
+    log(`<b>🔁 تكرار بحد ${limit}</b>`);
+    runL(limit, f=>{ if(f) return; limit++; timers.push(setTimeout(next, 400)); });
+  }
+  next();
+}
+
+function runUCS(){
+  resetAll(); log('<b>🚀 UCS</b> — حسب g', 'ucs');
+  let pq = [{node:'S', path:['S'], cost:0}], vis = new Set(), ord = 0;
+  function step(){
+    if(waitIfPaused1()){ timers.push(setTimeout(step, 100)); return; }
+    if(!pq.length) return;
+    pq.sort((a,b)=>a.cost-b.cost);
+    showFrontier('PQ (g)', pq);
+    const cur = pq.shift();
+    if(vis.has(cur.node)){ timers.push(setTimeout(step, 400)); return; }
+    vis.add(cur.node); ord++;
+    markNodePart1(cur.node, 'ucs'); // ✅
+    log(`#${ord} <b>${cur.node}</b> (g=${cur.cost})`);
+    if(GOALS.includes(cur.node)){ showSolution(cur.path, cur.cost); return; }
+    ADJ[cur.node].forEach(([c,w])=>{ if(!vis.has(c)) pq.push({node:c, path:[...cur.path,c], cost:cur.cost+w}); });
+    timers.push(setTimeout(step, 400));
+  }
+  step();
+}
+
+function runGreedy(){
+  resetAll(); log('<b>🚀 Greedy</b> — حسب h', 'greedy');
+  let pq = [{node:'S', path:['S'], g:0, h:H.S, f:H.S}], vis = new Set(), ord = 0;
+  function step(){
+    if(waitIfPaused1()){ timers.push(setTimeout(step, 100)); return; }
+    if(!pq.length) return;
+    pq.sort((a,b)=>a.h-b.h);
+    showFrontier('PQ (h)', pq);
+    const cur = pq.shift();
+    if(vis.has(cur.node)){ timers.push(setTimeout(step, 400)); return; }
+    vis.add(cur.node); ord++;
+    markNodePart1(cur.node, 'greedy'); // ✅
+    log(`#${ord} <b>${cur.node}</b> (g=${cur.g}, h=${cur.h})`);
+    if(GOALS.includes(cur.node)){ showSolution(cur.path, cur.g); return; }
+    ADJ[cur.node].forEach(([c,w])=>{ if(!vis.has(c)) pq.push({node:c, path:[...cur.path,c], g:cur.g+w, h:H[c], f:H[c]}); });
+    timers.push(setTimeout(step, 400));
+  }
+  step();
+}
+
+function runAStar(){
+  resetAll(); log('<b>🚀 A*</b> — حسب f=g+h', 'astar');
+  let pq = [{node:'S', path:['S'], g:0, h:H.S, f:H.S}], vis = new Set(), ord = 0;
+  function step(){
+    if(waitIfPaused1()){ timers.push(setTimeout(step, 100)); return; }
+    if(!pq.length) return;
+    pq.sort((a,b)=>a.f-b.f);
+    showFrontier('PQ (f)', pq);
+    const cur = pq.shift();
+    if(vis.has(cur.node)){ timers.push(setTimeout(step, 400)); return; }
+    vis.add(cur.node); ord++;
+    markNodePart1(cur.node, 'astar'); // ✅
+    log(`#${ord} <b>${cur.node}</b> (g=${cur.g}, h=${cur.h}, f=${cur.f})`);
+    if(GOALS.includes(cur.node)){ showSolution(cur.path, cur.g); return; }
+    ADJ[cur.node].forEach(([c,w])=>{
+      if(!vis.has(c)){ const g2 = cur.g+w; const h2 = H[c]; pq.push({node:c, path:[...cur.path,c], g:g2, h:h2, f:g2+h2}); }
+    });
+    timers.push(setTimeout(step, 400));
+  }
+  step();
+}
+
+function runAlg(type){
+  if(type==='bfs') runBFS();
+  else if(type==='dfs') runDFS();
+  else if(type==='ids') runIDS();
+  else if(type==='ucs') runUCS();
+  else if(type==='greedy') runGreedy();
+  else if(type==='astar') runAStar();
+}
+
+/* ============================================================= */
+/* ============ PART 2: CSP ==================================== */
+/* ============================================================= */
+
+let mapTimers = [], ttTimers = [];
+
+const MAP_VARS = ['A','B','C','D'];
+const MAP_DOMAINS = { A:['Red','Green','Blue'], B:['Red','Green','Blue'], C:['Red','Green','Blue'], D:['Red','Green','Blue'] };
+const MAP_CONFLICTS = [['A','B'],['A','C'],['B','C'],['B','D'],['C','D']];
+
+function resetMap(){
+  mapTimers.forEach(clearTimeout); mapTimers = [];
+  pauseState.part2 = false;
+  updatePauseBtn(2, false);
+  MAP_VARS.forEach(v=>{
+    const n = document.getElementById('mn-'+v);
+    n.classList.remove('red','green','blue','conflict');
+    document.getElementById('ml-'+v).textContent = '?';
+  });
+  document.getElementById('mapAssignBox').innerHTML = '';
+  document.getElementById('mapLog').innerHTML = '';
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+
+function updateMap(assignment){
+  const box = document.getElementById('mapAssignBox');
+  box.innerHTML = '';
+  MAP_VARS.forEach(v=>{
+    const item = document.createElement('div');
+    const c = assignment[v];
+    item.className = 'assign-item' + (c ? ' '+c.toLowerCase() : ' empty');
+    item.textContent = v + ' = ' + (c || '?');
+    box.appendChild(item);
+    const n = document.getElementById('mn-'+v);
+    const l = document.getElementById('ml-'+v);
+    n.classList.remove('red','green','blue');
+    if(c){ n.classList.add(c.toLowerCase()); l.textContent = c; } else { l.textContent = '?'; }
+  });
+}
+
+function waitIfPaused2() { return pauseState.part2; }
+
+function runMapColoring(){
+  resetMap();
+  const box = document.getElementById('mapLog');
+  box.innerHTML = '<div class="step csp"><b>🎨 بدء تلوين الخريطة</b></div>';
+  let steps = [], assignment = {}, nodes = 0, bt = 0;
+
+  function isCons(v, c, a){
+    for(const [x,y] of MAP_CONFLICTS){
+      if(x===v && a[y]===c) return false;
+      if(y===v && a[x]===c) return false;
+    }
+    return true;
+  }
+
+  function btFn(a){
+    nodes++;
+    if(Object.keys(a).length === MAP_VARS.length) return {...a};
+    const v = MAP_VARS.find(x=>!(x in a));
+    for(const c of MAP_DOMAINS[v]){
+      const ok = isCons(v, c, a);
+      steps.push({v, c, ok, a: {...a}, type: ok?'try':'conflict'});
+      if(ok){
+        a[v] = c;
+        steps.push({v, c, ok: true, a: {...a}, type: 'assign'});
+        const r = btFn(a);
+        if(r) return r;
+        bt++;
+        steps.push({v, c, ok: true, a: {...a}, type: 'backtrack'});
+        delete a[v];
+      }
+    }
+    return null;
+  }
+
+  const sol = btFn(assignment);
+  let i = 0;
+  const iv = setInterval(()=>{
+    if(waitIfPaused2()) return;
+    if(i >= steps.length){
+      clearInterval(iv);
+      if(sol){ updateMap(sol); box.innerHTML += `<div class="step csp">🎯 الحل: ${MAP_VARS.map(v=>`${v}=${sol[v]}`).join(', ')}</div>`; }
+      return;
+    }
+    const s = steps[i];
+    updateMap(s.a);
+    if(s.type === 'try') box.innerHTML += `<div class="step csp">🔍 ${s.v} = ${s.c}</div>`;
+    else if(s.type === 'conflict') box.innerHTML += `<div class="step csp" style="border-right-color:#ef4444">❌ تعارض ${s.v} = ${s.c}</div>`;
+    else if(s.type === 'assign') box.innerHTML += `<div class="step csp">✅ ${s.v} = ${s.c}</div>`;
+    else if(s.type === 'backtrack') box.innerHTML += `<div class="step csp" style="border-right-color:#f59e0b">↩️ تراجع ${s.v}</div>`;
+    box.scrollTop = box.scrollHeight;
+    i++;
+  }, 500);
+}
+
+/* Timetabling */
+const TT_COURSES = ['AI_Lecture','AI_Lab','Networks_Lecture','Networks_Lab','Database','OS'];
+const TT_SLOTS = ['Sun 8-10','Sun 10-12','Mon 8-10','Mon 10-12'];
+const TT_CONFLICTS = [['AI_Lecture','AI_Lab'],['Networks_Lecture','Networks_Lab'],['AI_Lecture','Networks_Lecture'],['AI_Lab','Networks_Lab'],['Database','OS']];
+
+function resetTimetable(){
+  ttTimers.forEach(clearTimeout); ttTimers = [];
+  pauseState.part3 = false;
+  updatePauseBtn(3, false);
+  const g = document.getElementById('ttGrid'); g.innerHTML = '';
+  TT_SLOTS.forEach(s=>{
+    const d = document.createElement('div'); d.className = 'tt-slot';
+    d.innerHTML = `<h4>${s}</h4><div class="tt-course empty">—</div>`;
+    g.appendChild(d);
+  });
+  document.getElementById('ttLog').innerHTML = '';
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+
+function renderTT(a){
+  const g = document.getElementById('ttGrid'); g.innerHTML = '';
+  TT_SLOTS.forEach(s=>{
+    const cs = TT_COURSES.filter(c=>a[c]===s);
+    const d = document.createElement('div'); d.className = 'tt-slot';
+    let h = `<h4>${s}</h4>`;
+    if(!cs.length) h += `<div class="tt-course empty">—</div>`;
+    else cs.forEach(c=>h += `<div class="tt-course">${c}</div>`);
+    d.innerHTML = h; g.appendChild(d);
+  });
+}
+
+function waitIfPaused3() { return pauseState.part3; }
+
+function runTimetabling(){
+  resetTimetable();
+  const logBox = document.getElementById('ttLog');
+  logBox.innerHTML = '<div class="step csp"><b>📅 بدء الجدولة</b></div>';
+  let a = {}, steps = [];
+  function isCons(v, sl, a){
+    for(const [x,y] of TT_CONFLICTS){
+      if(x===v && a[y]===sl) return false;
+      if(y===v && a[x]===sl) return false;
+    }
+    return true;
+  }
+  function bt(a){
+    if(Object.keys(a).length === TT_COURSES.length) return {...a};
+    const v = TT_COURSES.find(c=>!(c in a));
+    for(const sl of TT_SLOTS){
+      const ok = isCons(v, sl, a);
+      steps.push({v, sl, ok, a: {...a}, type: ok?'try':'conflict'});
+      if(ok){
+        a[v] = sl;
+        steps.push({v, sl, ok: true, a: {...a}, type: 'assign'});
+        const r = bt(a);
+        if(r) return r;
+        steps.push({v, sl, ok: true, a: {...a}, type: 'backtrack'});
+        delete a[v];
+      }
+    }
+    return null;
+  }
+  const sol = bt(a);
+  let i = 0;
+  const iv = setInterval(()=>{
+    if(waitIfPaused3()) return;
+    if(i >= steps.length){
+      clearInterval(iv);
+      if(sol){ renderTT(sol); logBox.innerHTML += `<div class="step csp">🎯 تم الجدولة!</div>`; }
+      return;
+    }
+    const s = steps[i];
+    renderTT(s.a);
+    if(s.type === 'try') logBox.innerHTML += `<div class="step csp">🔍 ${s.v} → ${s.sl}</div>`;
+    else if(s.type === 'conflict') logBox.innerHTML += `<div class="step csp" style="border-right-color:#ef4444">❌ تعارض ${s.v} → ${s.sl}</div>`;
+    else if(s.type === 'assign') logBox.innerHTML += `<div class="step csp">✅ ${s.v} → ${s.sl}</div>`;
+    else if(s.type === 'backtrack') logBox.innerHTML += `<div class="step csp" style="border-right-color:#f59e0b">↩️ تراجع</div>`;
+    logBox.scrollTop = logBox.scrollHeight;
+    i++;
+  }, 300);
+}
+
+/* ============================================================= */
+/* ============ PART 3: MINIMAX & ALPHA-BETA =================== */
+/* ============================================================= */
+
+const GAME = {
+  A: { type: 'max', children: ['B','C'] },
+  B: { type: 'min', children: ['D','E'] },
+  C: { type: 'min', children: ['F','G'] },
+  D: { type: 'max', children: ['H','I'] },
+  E: { type: 'max', children: ['J','K'] },
+  F: { type: 'max', children: ['L','M'] },
+  G: { type: 'max', children: ['N','O'] },
+  H: { type: 'leaf', value: -1 },
+  I: { type: 'leaf', value: 4 },
+  J: { type: 'leaf', value: 2 },
+  K: { type: 'leaf', value: 6 },
+  L: { type: 'leaf', value: -3 },
+  M: { type: 'leaf', value: -5 },
+  N: { type: 'leaf', value: 0 },
+  O: { type: 'leaf', value: 7 }
+};
+
+const GAME_NODES = Object.keys(GAME);
+let gameTimers = [];
+
+function resetGame(){
+  gameTimers.forEach(clearTimeout); gameTimers = [];
+  pauseState.part4 = false;
+  updatePauseBtn(4, false);
+  GAME_NODES.forEach(n=>{
+    const g = document.getElementById('gn-'+n);
+    if(!g) return;
+    g.classList.remove('visited','best','pruned');
+    const v = document.getElementById('gv-'+n);
+    if(v) v.textContent = '';
+  });
+  ['ge-A-B','ge-A-C','ge-B-D','ge-B-E','ge-C-F','ge-C-G','ge-D-H','ge-D-I','ge-E-J','ge-E-K','ge-F-L','ge-F-M','ge-G-N','ge-G-O'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('solution','pruned');
+  });
+  document.getElementById('gameLog').innerHTML = '';
+  document.getElementById('gameSolution').innerHTML = '';
+  showPauseIndicator(pauseState.part1 || pauseState.part2 || pauseState.part3 || pauseState.part4);
+}
+
+function gameLog(msg, type='max'){
+  const box = document.getElementById('gameLog');
+  const d = document.createElement('div');
+  d.className = 'step ' + type;
+  d.innerHTML = msg;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function waitIfPaused4() { return pauseState.part4; }
+
+// ✅ دالة تلوين العقدة في Minimax/Alpha-Beta
+function markGameNode(node){
+  const g = document.getElementById('gn-' + node);
+  if (!g) return;
+  g.classList.remove('visited','best','pruned');
+  g.classList.add('visited');
+}
+
+function runMinimax(){
+  resetGame();
+  gameLog('<b>♟️ بدء Minimax</b> — يستكشف الشجرة كاملة', 'max');
+  let steps = [];
+  let evalCount = 0;
+
+  function minimax(node){
+    const n = GAME[node];
+    if(n.type === 'leaf'){
+      evalCount++;
+      steps.push({node, value: n.value, type: 'leaf'});
+      return n.value;
+    }
+    const childVals = n.children.map(c => ({c, v: minimax(c)}));
+    const best = n.type === 'max'
+      ? Math.max(...childVals.map(x=>x.v))
+      : Math.min(...childVals.map(x=>x.v));
+    steps.push({node, value: best, type: n.type, children: childVals});
+    return best;
+  }
+
+  const rootVal = minimax('A');
+
+  let i = 0;
+  const iv = setInterval(()=>{
+    if(waitIfPaused4()) return;
+    if(i >= steps.length){
+      clearInterval(iv);
+      document.getElementById('gameSolution').innerHTML =
+        `<div style="background:#14532d33; border:2px solid #22c55e; border-radius:10px; padding:12px; margin:10px 0">
+          <b>🎯 قيمة الجذر (A):</b> ${rootVal} | <b>العقد المقيمة:</b> ${evalCount}
+        </div>`;
+      ['ge-A-B','ge-B-D','ge-D-I'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.classList.add('solution');
+      });
+      ['gn-A','gn-B','gn-D','gn-I'].forEach(n=>{
+        const g = document.getElementById('gn-'+n);
+        if(g) g.classList.add('best');
+      });
+      gameLog(`🎯 <b>أفضل مسار:</b> A → B → D → I (القيمة = ${rootVal})`, 'max');
+      return;
+    }
+    const s = steps[i];
+    markGameNode(s.node); // ✅ تلوين
+    const v = document.getElementById('gv-'+s.node);
+    if(v) v.textContent = '= ' + s.value;
+
+    if(s.type === 'leaf'){
+      gameLog(`🍃 ورقة <b>${s.node}</b> = ${s.value}`, 'max');
+    } else if(s.type === 'max'){
+      gameLog(`⬆️ <b>${s.node}</b> (Max) = max(${s.children.map(c=>c.v).join(', ')}) = <b>${s.value}</b>`, 'max');
+    } else if(s.type === 'min'){
+      gameLog(`⬇️ <b>${s.node}</b> (Min) = min(${s.children.map(c=>c.v).join(', ')}) = <b>${s.value}</b>`, 'min');
+    }
+    i++;
+  }, 450);
+}
+
+function runAlphaBeta(){
+  resetGame();
+  gameLog('<b>⚡ بدء Alpha-Beta</b> — مع قطع الفروع', 'prune');
+  let steps = [];
+  let evalCount = 0;
+  let prunedCount = 0;
+
+  function ab(node, alpha, beta){
+    const n = GAME[node];
+    if(n.type === 'leaf'){
+      evalCount++;
+      steps.push({node, value: n.value, type: 'leaf'});
+      return n.value;
+    }
+    if(n.type === 'max'){
+      let best = -Infinity;
+      for(const c of n.children){
+        const v = ab(c, alpha, beta);
+        best = Math.max(best, v);
+        alpha = Math.max(alpha, best);
+        if(beta <= alpha){
+          prunedCount++;
+          steps.push({node, pruned: true, reason: `β(${beta}) ≤ α(${alpha})`});
+          break;
+        }
+      }
+      steps.push({node, value: best, type: 'max'});
+      return best;
+    } else {
+      let best = Infinity;
+      for(const c of n.children){
+        const v = ab(c, alpha, beta);
+        best = Math.min(best, v);
+        beta = Math.min(beta, best);
+        if(beta <= alpha){
+          prunedCount++;
+          steps.push({node, pruned: true, reason: `β(${beta}) ≤ α(${alpha})`});
+          break;
+        }
+      }
+      steps.push({node, value: best, type: 'min'});
+      return best;
+    }
+  }
+
+  const rootVal = ab('A', -Infinity, Infinity);
+
+  let i = 0;
+  const iv = setInterval(()=>{
+    if(waitIfPaused4()) return;
+    if(i >= steps.length){
+      clearInterval(iv);
+      document.getElementById('gameSolution').innerHTML =
+        `<div style="background:#14532d33; border:2px solid #22c55e; border-radius:10px; padding:12px; margin:10px 0">
+          <b>🎯 قيمة الجذر (A):</b> ${rootVal} | <b>العقد المقيمة:</b> ${evalCount} | <b>الفروع المقطوعة:</b> ${prunedCount}
+        </div>`;
+      ['ge-A-B','ge-B-D','ge-D-I'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.classList.add('solution');
+      });
+      ['gn-A','gn-B','gn-D','gn-I'].forEach(n=>{
+        const g = document.getElementById('gn-'+n);
+        if(g) g.classList.add('best');
+      });
+      gameLog(`🎯 <b>أفضل مسار:</b> A → B → D → I (القيمة = ${rootVal})`, 'prune');
+      gameLog(`✂️ <b>تم قطع ${prunedCount} فرع</b> — وفّرنا تقييم عقد`, 'prune');
+      return;
+    }
+    const s = steps[i];
+    if(s.pruned){
+      const prunedNode = document.getElementById('gn-G');
+      if(prunedNode) prunedNode.classList.add('pruned');
+      const edge = document.getElementById('ge-C-G');
+      if(edge) edge.classList.add('pruned');
+      gameLog(`✂️ <b>قطع!</b> عند ${s.node} — ${s.reason}`, 'prune');
+    } else {
+      markGameNode(s.node); // ✅ تلوين
+      const v = document.getElementById('gv-'+s.node);
+      if(v && s.value !== undefined) v.textContent = '= ' + s.value;
+      if(s.type === 'leaf') gameLog(`🍃 ورقة <b>${s.node}</b> = ${s.value}`, 'prune');
+      else if(s.type === 'max') gameLog(`⬆️ <b>${s.node}</b> (Max) = <b>${s.value}</b>`, 'max');
+      else if(s.type === 'min') gameLog(`⬇️ <b>${s.node}</b> (Min) = <b>${s.value}</b>`, 'min');
+    }
+    i++;
+  }, 500);
+}
+
+/* ============================================================= */
+/* ============ PART 4: TIC-TAC-TOE ============================ */
+/* ============================================================= */
+
+let tttBoard = ['','','','','','','','',''];
+let tttTurn = 'X';
+
+function resetTTT(){
+  tttBoard = ['','','','','','','','',''];
+  tttTurn = 'X';
+  renderTTT();
+  document.getElementById('tttStatus').textContent = 'دورك (X)';
+}
+
+function renderTTT(){
+  const el = document.getElementById('tttBoard');
+  el.innerHTML = '';
+  tttBoard.forEach((c, i)=>{
+    const d = document.createElement('div');
+    d.className = 'ttt-cell' + (c ? ' ' + c.toLowerCase() : '');
+    d.textContent = c;
+    d.onclick = ()=> tttClick(i);
+    el.appendChild(d);
+  });
+}
+
+function tttClick(i){
+  if(tttBoard[i] || tttTurn !== 'X') return;
+  tttBoard[i] = 'X';
+  renderTTT();
+  if(tttCheckWin('X')){ document.getElementById('tttStatus').textContent = '🎉 فزت!'; return; }
+  if(tttBoard.every(c=>c)){ document.getElementById('tttStatus').textContent = '🤝 تعادل'; return; }
+  tttTurn = 'O';
+  document.getElementById('tttStatus').textContent = 'الحاسوب يفكر...';
+  setTimeout(()=>{
+    const best = tttBestMove();
+    tttBoard[best] = 'O';
+    renderTTT();
+    if(tttCheckWin('O')){ document.getElementById('tttStatus').textContent = '🤖 الحاسوب فاز!'; return; }
+    if(tttBoard.every(c=>c)){ document.getElementById('tttStatus').textContent = '🤝 تعادل'; return; }
+    tttTurn = 'X';
+    document.getElementById('tttStatus').textContent = 'دورك (X)';
+  }, 300);
+}
+
+function tttCheckWin(p){
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  return lines.some(l => l.every(i => tttBoard[i] === p));
+}
+
+function tttBestMove(){
+  let bestScore = -Infinity, bestMove = -1;
+  for(let i=0; i<9; i++){
+    if(tttBoard[i] === ''){
+      tttBoard[i] = 'O';
+      const score = tttMinimax(false);
+      tttBoard[i] = '';
+      if(score > bestScore){ bestScore = score; bestMove = i; }
+    }
+  }
+  return bestMove;
+}
+
+function tttMinimax(isMax){
+  if(tttCheckWin('O')) return 1;
+  if(tttCheckWin('X')) return -1;
+  if(tttBoard.every(c=>c)) return 0;
+  if(isMax){
+    let best = -Infinity;
+    for(let i=0; i<9; i++){
+      if(tttBoard[i] === ''){
+        tttBoard[i] = 'O';
+        best = Math.max(best, tttMinimax(false));
+        tttBoard[i] = '';
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for(let i=0; i<9; i++){
+      if(tttBoard[i] === ''){
+        tttBoard[i] = 'X';
+        best = Math.min(best, tttMinimax(true));
+        tttBoard[i] = '';
+      }
+    }
+    return best;
+  }
+}
+
+/* ============================================================= */
+/* ============ PART 5: QUIZ =================================== */
+/* ============================================================= */
+
+const QUESTIONS = [
+  {q:'ما خصائص Adversarial Search؟', opts:['لاعب واحد','متعدد الوكلاء + Zero-sum + Perfect Info','عشوائي','بدون خصم'], ans:1,
+   ex:'Adversarial Search = بيئة متعددة الوكلاء، Zero-sum، معلومات كاملة، قواعد حتمية.'},
+  {q:'ما دور Max في Minimax؟', opts:['تقليل النتيجة','تعظيم النتيجة','اختيار عشوائي','لا دور'], ans:1,
+   ex:'Max = لاعبنا (يحاول تعظيم النتيجة).'},
+  {q:'ما دور Min في Minimax؟', opts:['تعظيم النتيجة','تقليل النتيجة','اختيار عشوائي','لا دور'], ans:1,
+   ex:'Min = الخصم (يحاول تقليل النتيجة).'},
+  {q:'في شجرة الواجب، ما قيمة D؟', opts:['4','6','-3','7'], ans:0,
+   ex:'D (Max) = max(H=-1, I=4) = 4.'},
+  {q:'في شجرة الواجب، ما قيمة E؟', opts:['4','6','-3','7'], ans:1,
+   ex:'E (Max) = max(J=2, K=6) = 6.'},
+  {q:'في شجرة الواجب، ما قيمة F؟', opts:['4','6','-3','7'], ans:2,
+   ex:'F (Max) = max(L=-3, M=-5) = -3.'},
+  {q:'في شجرة الواجب، ما قيمة G؟', opts:['4','6','-3','7'], ans:3,
+   ex:'G (Max) = max(N=0, O=7) = 7.'},
+  {q:'في شجرة الواجب، ما قيمة B؟', opts:['4','6','-3','7'], ans:0,
+   ex:'B (Min) = min(D=4, E=6) = 4.'},
+  {q:'في شجرة الواجب، ما قيمة C؟', opts:['4','6','-3','7'], ans:2,
+   ex:'C (Min) = min(F=-3, G=7) = -3.'},
+  {q:'في شجرة الواجب، ما قيمة A (الجذر)؟', opts:['4','6','-3','7'], ans:0,
+   ex:'A (Max) = max(B=4, C=-3) = 4.'},
+  {q:'ما أفضل حركة لـ Max في شجرة الواجب؟', opts:['A → B','A → C','A → D','A → F'], ans:0,
+   ex:'A يختار B (قيمة 4) على C (قيمة -3).'},
+  {q:'ما Alpha في Alpha-Beta؟', opts:['أفضل قيمة لـ Min','أفضل قيمة مضمونة لـ Max','القيمة النهائية','متوسط القيم'], ans:1,
+   ex:'Alpha = أفضل قيمة مضمونة لـ Max (الحد الأدنى).'},
+  {q:'ما Beta في Alpha-Beta؟', opts:['أفضل قيمة لـ Max','أفضل قيمة مضمونة لـ Min','القيمة النهائية','متوسط القيم'], ans:1,
+   ex:'Beta = أفضل قيمة مضمونة لـ Min (الحد الأعلى).'},
+  {q:'متى نقطع فرعاً في Alpha-Beta؟', opts:['عندما α ≥ β','عندما α < β','عندما تكون القيمة سالبة','دائماً'], ans:0,
+   ex:'نقطع عندما β ≤ α (أي α ≥ β).'},
+  {q:'في شجرة الواجب، أي فرع يُقطع في Alpha-Beta؟', opts:['D → H','E → K','G → O','B → D'], ans:2,
+   ex:'عند تقييم C: F=-3 → β=-3 < α=4 → نقطع G (لا داعي لتقييم N,O).'},
+  {q:'لماذا Alpha-Beta أسرع من Minimax؟', opts:['لأنه يتجاهل قيماً','لأنه يقطع الفروع غير المؤثرة','لأنه يستخدم heuristic','لأنه عشوائي'], ans:1,
+   ex:'Alpha-Beta يقطع الفروع التي لا تؤثر على القرار النهائي.'},
+  {q:'ما تعقيد Alpha-Beta في أفضل حالة؟', opts:['O(b^d)','O(b^(d/2))','O(bm)','O(1)'], ans:1,
+   ex:'في أفضل حالة، Alpha-Beta يقلل التعقيد إلى O(b^(d/2)) — أي يضاعف العمق.'},
+  {q:'في Tic-Tac-Toe، ما Utility الفوز؟', opts:['0','+1','-1','+10'], ans:1,
+   ex:'فوز = +1، خسارة = -1، تعادل = 0.'},
+  {q:'هل Minimax يضمن الفوز في Tic-Tac-Toe؟', opts:['نعم دائماً','لا — يضمن التعادل على الأقل','لا — يخسر دائماً','يعتمد'], ans:1,
+   ex:'Minimax يضمن التعادل على الأقل (لا يخسر) في Tic-Tac-Toe.'},
+  {q:'ما الفرق بين Minimax وAlpha-Beta؟', opts:['لا فرق','Alpha-Beta يقطع فروعاً لكن يعطي نفس النتيجة','Minimax أسرع','Alpha-Beta لا يعمل'], ans:1,
+   ex:'Alpha-Beta يعطي نفس نتيجة Minimax لكن أسرع (يقطع فروعاً).'}
+];
+
+let score = 0;
+
+function renderQuiz(){
+  const c = document.getElementById('quizContainer');
+  c.innerHTML = ''; score = 0;
+  document.getElementById('score').textContent = '0';
+  document.getElementById('total').textContent = QUESTIONS.length;
+  QUESTIONS.forEach((item, qi)=>{
+    const b = document.createElement('div');
+    b.className = 'quiz-block'; b.id = 'qb-'+qi;
+    let h = `<div class="quiz-q">${qi+1}. ${item.q}</div>`;
+    item.opts.forEach((o, oi)=>{
+      h += `<div class="quiz-option" onclick="answerQuiz(${qi}, ${oi}, this)">${o}</div>`;
+    });
+    h += `<div class="quiz-explain">💡 ${item.ex}</div>`;
+    b.innerHTML = h;
+    c.appendChild(b);
+  });
+}
+
+function answerQuiz(qi, oi, el){
+  const b = document.getElementById('qb-'+qi);
+  if(b.classList.contains('answered')) return;
+  b.classList.add('answered');
+  b.querySelectorAll('.quiz-option').forEach((o, i)=>{
+    if(i === QUESTIONS[qi].ans) o.classList.add('correct');
+    else if(i === oi) o.classList.add('wrong');
+  });
+  if(oi === QUESTIONS[qi].ans){ score++; document.getElementById('score').textContent = score; }
+}
+
+function resetQuiz(){ renderQuiz(); }
+
+/* ============================================================= */
+/* ======================= INIT ================================ */
+/* ============================================================= */
+
+resetAll();
+resetMap();
+resetTimetable();
+resetGame();
+resetTTT();
+renderQuiz();
+</script>
+</body>
+</html>
